@@ -10,10 +10,14 @@ type VoterListProps = {
   isBitcredit?: boolean;
 };
 
-const formatPower = (power?: string | number) => {
-  if (power === undefined) return '-';
-  const value = Number(power);
-  return value > 0 && value < 0.01 ? '< 0.01' : (Math.floor(value * 100) / 100).toFixed(2);
+const formatPower = (power: number) =>
+  power > 0 && power < 0.01 ? '< 0.01' : (Math.floor(power * 100) / 100).toFixed(2);
+
+// A Bitcredit vote's power after the cap as a share of all the power in the list, so the column adds up to 100%.
+const formatShare = (power: string | undefined, totalPower: number) => {
+  if (power === undefined || totalPower <= 0) return '-';
+  const percent = (100 * Number(power)) / totalPower;
+  return percent > 0 && percent < 0.01 ? '< 0.01%' : `${percent.toFixed(2)}%`;
 };
 
 const formatTokens = (tokens?: string) =>
@@ -21,6 +25,9 @@ const formatTokens = (tokens?: string) =>
 
 export const VoterList: React.FC<VoterListProps> = React.memo((props) => {
   const { voterList, isBitcredit = false } = props;
+  const totalPower = Array.isArray(voterList)
+    ? voterList.reduce((sum, voter) => sum + Number(voter.finalVotingPower ?? 0), 0)
+    : 0;
 
   return (
     <div className="px-16 sm:px-24 p-24 bg-white-3 border-[.5px] border-white-10 rounded-[12rem] mt-16 sm:mt-32">
@@ -108,9 +115,11 @@ export const VoterList: React.FC<VoterListProps> = React.memo((props) => {
                   <Text
                     tag="td"
                     size="m14"
-                    message={formatPower(
-                      isBitcredit ? voter.finalVotingPower : answers.votingPower
-                    )}
+                    message={
+                      isBitcredit
+                        ? formatShare(voter.finalVotingPower, totalPower)
+                        : formatPower(answers.votingPower)
+                    }
                     className="py-12 pl-8 sm:pl-12 text-right tabular-nums"
                   />
                   <Text
