@@ -64,6 +64,12 @@ export const StrategyItem: React.FC<StrategyItemProps> = React.memo((props) => {
           </div>
         </>
       )}
+      {strategy.strategy === 'BITCREDIT' && (
+        <div className="flex items-center justify-between">
+          <Text size="m14" message="Voting power cap" color="regular" />
+          <Text size="r14" message="20% per wallet" />
+        </div>
+      )}
       {strategy.strategy === 'WHITELIST' && (
         <div className="flex items-center justify-between">
           <Text size="m14" message="Addresses" color="regular" />

@@ -71,6 +71,9 @@ export type Voter = {
   image: string;
   userAddress: string;
   answers: { key: string; votingPower: string; value?: number }[];
+  // Bitcredit only: the voter's tokens at the snapshot and the power the vote counts for after the 20% cap.
+  tokens?: string;
+  finalVotingPower?: string;
 };
 
 export interface IProposalMilestone {
